@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+  <meta charset="UTF-8" />
+  <title>Douban -> Notion 设置</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin: 16px; max-width: 640px; }
+    label { display:block; margin-top:14px; font-weight:600; }
+    input { width:100%; padding:6px; box-sizing:border-box; }
+    button { margin-top:16px; background:#2f3437; color:#fff; border:none; padding:10px 18px; border-radius:6px; cursor:pointer; }
+    .msg { margin-top:10px; font-size:12px; color:#0a7; }
+    code { background:#f5f5f5; padding:2px 4px; border-radius:3px; }
+  </style>
+</head>
+<body>
+  <h2>Douban Book -> Notion 配置</h2>
+  <p>在此保存 Notion Integration Token 与目标数据库 ID（保存在浏览器同步存储中）。</p>
+  <label>Notion Token
+    <input id="notionToken" type="password" placeholder="secret_xxx" />
+  </label>
+  <label>Database ID
+    <input id="databaseId" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
+  </label>
+  <button id="saveBtn">保存</button>
+  <div class="msg" id="msg"></div>
+  <script>
+    const $ = id => document.getElementById(id);
+    chrome.storage.sync.get(['notionToken','databaseId'], res => {
+      if (res.notionToken) $('notionToken').value = res.notionToken;
+      if (res.databaseId) $('databaseId').value = res.databaseId;
+    });
+    $('saveBtn').addEventListener('click', () => {
+      const notionToken = $('notionToken').value.trim();
+      const databaseId = $('databaseId').value.trim();
+      chrome.storage.sync.set({ notionToken, databaseId }, () => {
+        $('msg').textContent = '已保存';
+        setTimeout(()=> $('msg').textContent = '', 2500);
+      });
+    });
+  </script>
+</body>
+</html>
